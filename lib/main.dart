@@ -150,7 +150,20 @@ class GliikApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const CatalogoPage(),
+      home: StreamBuilder(
+        stream: AuthPerfilesService().cambiosDeSesion,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(color: GliikColors.rosaPrincipal),
+              ),
+            );
+          }
+          // Si hay usuario logueado -> pantalla de perfiles; si no -> login
+          return snapshot.hasData ? const PerfilesPage() : const LoginPage();
+        },
+      ),
     );
   }
 }
