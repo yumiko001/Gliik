@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../main.dart';
+import '../main.dart' show CatalogoPage;
 import '../models/perfil_infantil.dart';
 import '../models/serie.dart';
 import '../services/auth_perfiles_service.dart';
@@ -33,6 +33,15 @@ class PerfilesPage extends StatelessWidget {
             return const Center(
               child: CircularProgressIndicator(
                 color: GliikColors.rosaPrincipal,
+              ),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text(
+                'Error al cargar los perfiles. Revisa tu conexión o permisos.',
+                style: TextStyle(color: GliikColors.rosaSuave),
               ),
             );
           }
@@ -184,7 +193,7 @@ class PerfilesPage extends StatelessWidget {
                           fontSize: 14,
                         ),
                       ),
-                      activeColor: GliikColors.rosaPrincipal,
+                      activeThumbColor: GliikColors.rosaPrincipal,
                       value: daltonismo,
                       onChanged: (v) => setStateDialog(() => daltonismo = v),
                     ),
@@ -268,7 +277,7 @@ class PerfilesPage extends StatelessWidget {
           },
         );
       },
-    );
+    ).then((_) => aliasCtrl.dispose());
   }
 }
 
@@ -285,6 +294,9 @@ class _PerfilCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final inicial =
+    perfil.alias.isNotEmpty ? perfil.alias[0].toUpperCase() : '?';
+
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: onTap,
@@ -315,7 +327,7 @@ class _PerfilCard extends StatelessWidget {
               radius: 34,
               backgroundColor: GliikColors.rosaPrincipal,
               child: Text(
-                perfil.alias[0].toUpperCase(),
+                inicial,
                 style: const TextStyle(
                   color: GliikColors.negroFondo,
                   fontSize: 30,

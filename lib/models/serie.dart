@@ -29,17 +29,17 @@ class Serie {
   });
 
   // Convierte un documento de Firestore en un objeto Serie
-  factory Serie.fromFirestore(DocumentSnapshot> doc) {
-  final data = doc.data() ?? {};
-  return Serie(
-  id: doc.id,
-  titulo: data['titulo'] ?? 'Sin título',
-  sinopsis: data['sinopsis'] ?? '',
-  edadMinima: (data['edad_minima'] ?? 0) as int,
-  edadMaxima: (data['edad_maxima'] ?? 12) as int,
-  imagenUrl: data['imagen_url'] ?? '',
-  etiquetas: List<String>.from(data['etiquetas'] ?? []),
-  );
+  factory Serie.fromFirestore(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>? ?? {};
+    return Serie(
+      id: doc.id,
+      titulo: data['titulo'] ?? 'Sin título',
+      sinopsis: data['sinopsis'] ?? '',
+      edadMinima: (data['edad_minima'] ?? 0) as int,
+      edadMaxima: (data['edad_maxima'] ?? 12) as int,
+      imagenUrl: data['imagen_url'] ?? '',
+      etiquetas: List<String>.from(data['etiquetas'] ?? []),
+    );
   }
 
   // Convierte un objeto Serie en un mapa para subirlo a Firestore

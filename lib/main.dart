@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'models/perfil_infantil.dart';
 import 'models/serie.dart';
 import 'services/series_service.dart';
+import 'services/auth_perfiles_service.dart';
+import 'theme/gliik_colors.dart';
+import 'screens/login_page.dart';
+import 'screens/perfiles_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -10,118 +15,15 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Sube las 5 series de prueba automáticamente la primera vez si la colección está vacía
-  await SeriesService().subirSeriesDePrueba();
+  // Sube las 5 series de prueba la primera vez sin bloquear el arranque si falla
+  try {
+    await SeriesService().subirSeriesDePrueba();
+  } catch (e) {
+    debugPrint('Aviso al inicializar series de prueba: $e');
+  }
 
   runApp(const GliikApp());
 }
-
-
-// ==========================================
-// PALETA DE COLORES GLIIK
-// ==========================================
-class GliikColors {
-  static const Color rosaPrincipal = Color(0xFFE279C7);
-  static const Color rosaSuave = Color(0xFFF1B9E2);
-  static const Color negroFondo = Color(0xFF121212);
-  static const Color negroTarjeta = Color(0xFF1E1E1E);
-  static const Color blanco = Color(0xFFFFFFFF);
-  static const Color grisTexto = Color(0xFFBDBDBD);
-}
-
-// Diccionario para mostrar nombres bonitos de las etiquetas de Firestore
-const Map<String, String> nombresEtiquetas = {
-  'tea_ritmo_pausado': 'Ritmo pausado (TEA)',
-  'sin_destellos': 'Sin destellos',
-  'volumen_suave': 'Volumen suave',
-  'daltonismo_alto_contraste': 'Alto contraste (Daltonismo)',
-  'narrativa_clasica': 'Narrativa clásica',
-};
-
-// ==========================================
-// MODELO DE DATOS (Coincide con Firestore)
-// ==========================================
-class Serie {
-  final String id;
-  final String titulo;
-  final String sinopsis;
-  final int edadMinima;
-  final int edadMaxima;
-  final String imagenUrl;
-  final List<String> etiquetas;
-
-  const Serie({
-    required this.id,
-    required this.titulo,
-    required this.sinopsis,
-    required this.edadMinima,
-    required this.edadMaxima,
-    required this.imagenUrl,
-    required this.etiquetas,
-  });
-
-  // Constructor listo para cuando conectemos Cloud Firestore
-  factory Serie.fromMap(String id, Map<String, dynamic> data) {
-    return Serie(
-      id: id,
-      titulo: data['titulo'] ?? 'Sin título',
-      sinopsis: data['sinopsis'] ?? '',
-      edadMinima: data['edad_minima'] ?? 0,
-      edadMaxima: data['edad_maxima'] ?? 12,
-      imagenUrl: data['imagen_url'] ?? '',
-      etiquetas: List<String>.from(data['etiquetas'] ?? []),
-    );
-  }
-}
-
-// Datos locales provisionales
-const List<Serie> seriesDePrueba = [
-  Serie(
-    id: '1',
-    titulo: 'El Oso de la Casa Azul',
-    sinopsis: 'Historias tranquilas con música suave y rutinas predecibles.',
-    edadMinima: 3,
-    edadMaxima: 6,
-    imagenUrl: 'https://picsum.photos/seed/oso/400/250',
-    etiquetas: ['tea_ritmo_pausado', 'sin_destellos', 'volumen_suave'],
-  ),
-  Serie(
-    id: '2',
-    titulo: 'Pingu',
-    sinopsis: 'Aventuras cotidianas en el Polo Sur con animación stop-motion y diálogos simples.',
-    edadMinima: 3,
-    edadMaxima: 7,
-    imagenUrl: 'https://picsum.photos/seed/pingu/400/250',
-    etiquetas: ['tea_ritmo_pausado', 'sin_destellos', 'daltonismo_alto_contraste'],
-  ),
-  Serie(
-    id: '3',
-    titulo: 'David el Gnomo',
-    sinopsis: 'Relatos clásicos sobre la naturaleza, los animales y la empatía.',
-    edadMinima: 5,
-    edadMaxima: 10,
-    imagenUrl: 'https://picsum.photos/seed/gnomo/400/250',
-    etiquetas: ['sin_destellos', 'volumen_suave', 'narrativa_clasica'],
-  ),
-  Serie(
-    id: '4',
-    titulo: 'Pocoyó',
-    sinopsis: 'Fondo blanco limpio y personajes con colores muy diferenciados para descubrir el mundo.',
-    edadMinima: 2,
-    edadMaxima: 5,
-    imagenUrl: 'https://picsum.photos/seed/pocoyo/400/250',
-    etiquetas: ['daltonismo_alto_contraste', 'tea_ritmo_pausado', 'sin_destellos'],
-  ),
-  Serie(
-    id: '5',
-    titulo: 'Las Tres Mellizas',
-    sinopsis: 'Viajes por cuentos clásicos con humor y ritmo moderado.',
-    edadMinima: 6,
-    edadMaxima: 10,
-    imagenUrl: 'https://picsum.photos/seed/mellizas/400/250',
-    etiquetas: ['narrativa_clasica', 'volumen_suave'],
-  ),
-];
 
 // ==========================================
 // APLICACIÓN PRINCIPAL
@@ -156,7 +58,9 @@ class GliikApp extends StatelessWidget {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(
               body: Center(
-                child: CircularProgressIndicator(color: GliikColors.rosaPrincipal),
+                child: CircularProgressIndicator(
+                  color: GliikColors.rosaPrincipal,
+                ),
               ),
             );
           }
@@ -172,41 +76,48 @@ class GliikApp extends StatelessWidget {
 // PANTALLA 1: CATÁLOGO Y BUSCADOR POR ETIQUETAS
 // ==========================================
 class CatalogoPage extends StatefulWidget {
-  const CatalogoPage({super.key});
+  final PerfilInfantil? perfil;
+
+  const CatalogoPage({super.key, this.perfil});
 
   @override
   State<CatalogoPage> createState() => _CatalogoPageState();
 }
 
 class _CatalogoPageState extends State<CatalogoPage> {
+  final SeriesService _seriesService = SeriesService();
+  final TextEditingController _busquedaCtrl = TextEditingController();
   String _textoBusqueda = '';
   final Set<String> _etiquetasSeleccionadas = {};
 
-  List<Serie> _filtrarSeries(List<Serie> todasLasSeries) {
-    return todasLasSeries.where((serie) {
-      final coincideTitulo = serie.titulo
-          .toLowerCase()
-          .contains(_textoBusqueda.toLowerCase());
+  @override
+  void initState() {
+    super.initState();
+    // Aplica automáticamente los filtros guardados en el perfil infantil
+    final perfil = widget.perfil;
+    if (perfil != null) {
+      _etiquetasSeleccionadas.addAll(perfil.etiquetasPermitidas);
+      if (perfil.filtroDaltonismo) {
+        _etiquetasSeleccionadas.add('daltonismo_alto_contraste');
+      }
+    }
+  }
 
-      // Exige que la serie cumpla TODAS las etiquetas de accesibilidad marcadas
-      final coincideEtiquetas = _etiquetasSeleccionadas.every(
-            (etiqueta) => serie.etiquetas.contains(etiqueta),
-      );
-
-      return coincideTitulo && coincideEtiquetas;
-    }).toList();
+  @override
+  void dispose() {
+    _busquedaCtrl.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final seriesFiltradas = _filtrarSeries(seriesDePrueba);
+    final perfil = widget.perfil;
 
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 16,
         title: Row(
           children: [
-            // Logo circular de Gliik
             Container(
               width: 38,
               height: 38,
@@ -235,6 +146,27 @@ class _CatalogoPageState extends State<CatalogoPage> {
                 letterSpacing: 0.5,
               ),
             ),
+            if (perfil != null) ...[
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: GliikColors.negroTarjeta,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: GliikColors.rosaSuave.withAlpha(120),
+                  ),
+                ),
+                child: Text(
+                  perfil.alias,
+                  style: const TextStyle(
+                    color: GliikColors.rosaSuave,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
         actions: [
@@ -272,6 +204,7 @@ class _CatalogoPageState extends State<CatalogoPage> {
           children: [
             // 1. BARRA DE BÚSQUEDA
             TextField(
+              controller: _busquedaCtrl,
               onChanged: (valor) => setState(() => _textoBusqueda = valor),
               style: const TextStyle(color: GliikColors.blanco),
               decoration: InputDecoration(
@@ -373,69 +306,98 @@ class _CatalogoPageState extends State<CatalogoPage> {
             ),
             const SizedBox(height: 18),
 
-            // 4. GRID RESPONSIVO DE SERIES (Móvil + Web)
+            // 4. GRID RESPONSIVO EN TIEMPO REAL DESDE FIRESTORE
             Expanded(
-              child: seriesFiltradas.isEmpty
-                  ? Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.filter_alt_off_rounded,
-                      size: 56,
-                      color: GliikColors.rosaSuave,
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'No hay series que cumplan todos esos filtros.',
-                      style: TextStyle(
-                        color: GliikColors.blanco,
-                        fontSize: 16,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: () {
-                        setState(() {
-                          _textoBusqueda = '';
-                          _etiquetasSeleccionadas.clear();
-                        });
-                      },
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(
-                          color: GliikColors.rosaPrincipal,
-                        ),
-                        foregroundColor: GliikColors.rosaPrincipal,
-                      ),
-                      child: const Text('Mostrar todo el catálogo'),
-                    ),
-                  ],
+              child: StreamBuilder<List<Serie>>(
+                stream: _seriesService.obtenerSeries(
+                  textoBusqueda: _textoBusqueda,
+                  etiquetasSeleccionadas: _etiquetasSeleccionadas,
                 ),
-              )
-                  : LayoutBuilder(
-                builder: (context, constraints) {
-                  // Se adapta automáticamente a móvil, tablet y web
-                  int columnas = 1;
-                  if (constraints.maxWidth > 1000) {
-                    columnas = 4;
-                  } else if (constraints.maxWidth > 700) {
-                    columnas = 3;
-                  } else if (constraints.maxWidth > 480) {
-                    columnas = 2;
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: GliikColors.rosaPrincipal,
+                      ),
+                    );
                   }
 
-                  return GridView.builder(
-                    itemCount: seriesFiltradas.length,
-                    gridDelegate:
-                    SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: columnas,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                      childAspectRatio: 0.88,
-                    ),
-                    itemBuilder: (context, index) {
-                      return _SerieCard(serie: seriesFiltradas[index]);
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Text(
+                        'Error al conectar con el catálogo: ${snapshot.error}',
+                        style: const TextStyle(color: GliikColors.rosaSuave),
+                        textAlign: TextAlign.center,
+                      ),
+                    );
+                  }
+
+                  final seriesFiltradas = snapshot.data ?? [];
+
+                  if (seriesFiltradas.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.filter_alt_off_rounded,
+                            size: 56,
+                            color: GliikColors.rosaSuave,
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'No hay series que cumplan todos esos filtros.',
+                            style: TextStyle(
+                              color: GliikColors.blanco,
+                              fontSize: 16,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: () {
+                              setState(() {
+                                _busquedaCtrl.clear();
+                                _textoBusqueda = '';
+                                _etiquetasSeleccionadas.clear();
+                              });
+                            },
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(
+                                color: GliikColors.rosaPrincipal,
+                              ),
+                              foregroundColor: GliikColors.rosaPrincipal,
+                            ),
+                            child: const Text('Mostrar todo el catálogo'),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      int columnas = 1;
+                      if (constraints.maxWidth > 1000) {
+                        columnas = 4;
+                      } else if (constraints.maxWidth > 700) {
+                        columnas = 3;
+                      } else if (constraints.maxWidth > 480) {
+                        columnas = 2;
+                      }
+
+                      return GridView.builder(
+                        itemCount: seriesFiltradas.length,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columnas,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 16,
+                          childAspectRatio: 0.88,
+                        ),
+                        itemBuilder: (context, index) {
+                          return _SerieCard(serie: seriesFiltradas[index]);
+                        },
+                      );
                     },
                   );
                 },
@@ -480,7 +442,6 @@ class _SerieCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Imagen + Badge de edad
             Expanded(
               flex: 5,
               child: Stack(
@@ -489,7 +450,7 @@ class _SerieCard extends StatelessWidget {
                   Image.network(
                     serie.imagenUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       color: GliikColors.rosaPrincipal.withAlpha(40),
                       child: const Icon(
                         Icons.movie_rounded,
@@ -523,7 +484,6 @@ class _SerieCard extends StatelessWidget {
                 ],
               ),
             ),
-            // Título, sinopsis y etiquetas
             Expanded(
               flex: 5,
               child: Padding(
@@ -617,7 +577,7 @@ class DetalleSeriePage extends StatelessWidget {
                     child: Image.network(
                       serie.imagenUrl,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
+                      errorBuilder: (_, _, _) => Container(
                         color: GliikColors.negroTarjeta,
                         child: const Icon(
                           Icons.movie_rounded,

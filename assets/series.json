@@ -1,0 +1,18 @@
+[
+  {
+    "titulo": "El Oso de la Casa Azul",
+    "sinopsis": "Historias tranquilas con música suave y rutinas predecibles.",
+    "edad_minima": 3,
+    "edad_maxima": 6,
+    "imagen_url": "https://picsum.photos/seed/oso/400/250",
+    "etiquetas": ["tea_ritmo_pausado", "sin_destellos", "volumen_suave"]
+  },
+  {
+    "titulo": "Pingu",
+    "sinopsis": "Aventuras cotidianas en el Polo Sur con animación stop-motion.",
+    "edad_minima": 3,
+    "edad_maxima": 7,
+    "imagen_url": "https://picsum.photos/seed/pingu/400/250",
+    "etiquetas": ["tea_ritmo_pausado", "sin_destellos", "daltonismo_alto_contraste"]
+  }
+]

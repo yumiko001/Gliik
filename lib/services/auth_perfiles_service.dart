@@ -37,14 +37,16 @@ class AuthPerfilesService {
   }
 
   // Referencia a la subcolección de perfiles del adulto conectado
-  CollectionReference> _perfilesRef() {
-    final uid = _auth.currentUser!.uid;
+  CollectionReference _perfilesRef(String uid) {
     return _db.collection('usuarios').doc(uid).collection('perfiles');
   }
 
   // Leer perfiles en tiempo real (RF-02)
   Stream<List<PerfilInfantil>> obtenerPerfiles() {
-    return _perfilesRef().snapshots().map((snapshot) {
+    final user = _auth.currentUser;
+    if (user == null) return Stream.value([]);
+
+    return _perfilesRef(user.uid).snapshots().map((snapshot) {
       return snapshot.docs
           .map((doc) => PerfilInfantil.fromFirestore(doc))
           .toList();
@@ -53,11 +55,15 @@ class AuthPerfilesService {
 
   // Crear perfil infantil con sus preferencias (RF-02 y RF-04)
   Future<void> crearPerfil(PerfilInfantil perfil) async {
-    await _perfilesRef().add(perfil.toMap());
+    final user = _auth.currentUser;
+    if (user == null) return;
+    await _perfilesRef(user.uid).add(perfil.toMap());
   }
 
   // Eliminar perfil infantil
   Future<void> eliminarPerfil(String perfilId) async {
-    await _perfilesRef().doc(perfilId).delete();
+    final user = _auth.currentUser;
+    if (user == null) return;
+    await _perfilesRef(user.uid).doc(perfilId).delete();
   }
 }

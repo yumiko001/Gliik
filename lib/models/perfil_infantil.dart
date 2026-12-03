@@ -15,17 +15,15 @@ class PerfilInfantil {
     required this.etiquetasPermitidas,
   });
 
-  factory PerfilInfantil.fromFirestore(
-  DocumentSnapshot> doc,
-  ) {
-  final data = doc.data() ?? {};
-  return PerfilInfantil(
-  id: doc.id,
-  alias: data['alias'] ?? 'Peque',
-  edad: (data['edad'] ?? 5) as int,
-  filtroDaltonismo: (data['filtro_daltonismo'] ?? false) as bool,
-  etiquetasPermitidas: List<String>.from(data['etiquetas_permitidas'] ?? []),
-  );
+  factory PerfilInfantil.fromFirestore(DocumentSnapshot doc) {
+    final data = (doc.data() as Map<String, dynamic>?) ?? {};
+    return PerfilInfantil(
+      id: doc.id,
+      alias: data['alias'] ?? 'Peque',
+      edad: (data['edad'] ?? 5) as int,
+      filtroDaltonismo: (data['filtro_daltonismo'] ?? false) as bool,
+      etiquetasPermitidas: List<String>.from(data['etiquetas_permitidas'] ?? []),
+    );
   }
 
   Map<String, dynamic> toMap() {
