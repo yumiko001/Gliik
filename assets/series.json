@@ -4,7 +4,7 @@
     "sinopsis": "Historias tranquilas con música suave y rutinas predecibles.",
     "edad_minima": 3,
     "edad_maxima": 6,
-    "imagen_url": "https://picsum.photos/seed/oso/400/250",
+    "imagen_url": "https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/disney/f62f07be-5bc1-4348-b602-cd8746991896/compose?format=webp&width=2560",
     "etiquetas": ["tea_ritmo_pausado", "sin_destellos", "volumen_suave"]
   },
   {
@@ -12,7 +12,15 @@
     "sinopsis": "Aventuras cotidianas en el Polo Sur con animación stop-motion.",
     "edad_minima": 3,
     "edad_maxima": 7,
-    "imagen_url": "https://picsum.photos/seed/pingu/400/250",
-    "etiquetas": ["tea_ritmo_pausado", "sin_destellos", "daltonismo_alto_contraste"]
+    "imagen_url": "https://www.gamerfocus.co/cineytv/una-nueva-serie-animada-de-pingu-en-camino-por-parte-de-mattel-y-el-estudio-aardman/",
+    "etiquetas": ["tea_ritmo_pausado", "sin_destellos", "daltonismo_alto_contraste", "sin_dialogos", "episodios_cortos"]
+  },
+  {
+    "titulo": "Las Tres Mellizas",
+    "sinopsis": "Viajes por cuentos clásicos con humor y ritmo moderado.",
+    "edad_minima": 6,
+    "edad_maxima": 10,
+    "imagen_url": "https://imgs.search.brave.com/k-_OCkiaK9-MTt_LLO5U7J_uFdBkWRbC1D74rH3poMQ/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tLm1l/ZGlhLWFtYXpvbi5j/b20vaW1hZ2VzL00v/TVY1Qk5EQmlNR1l4/TlRBdE0ySmhNaTAw/T0RreExUaGpOMk10/T1RVNE9XTmtOakF3/T1RJNFhrRXlYa0Zx/Y0djQC5qcGc",
+    "etiquetas": ["narrativa_clasica", "volumen_suave", "subtitulos_adaptados"]
   }
 ]

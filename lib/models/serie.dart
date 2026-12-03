@@ -3,9 +3,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 // Etiquetas oficiales de accesibilidad para el buscador y las tarjetas
 const Map<String, String> nombresEtiquetas = {
   'tea_ritmo_pausado': 'Ritmo pausado (TEA)',
-  'sin_destellos': 'Sin destellos',
   'volumen_suave': 'Volumen suave',
+  'sin_destellos': 'Sin destellos (Epilepsia)',
   'daltonismo_alto_contraste': 'Alto contraste (Daltonismo)',
+  'audiodescripcion': 'Con audiodescripción',
+  'subtitulos_adaptados': 'Subtítulos claros',
+  'sin_dialogos': 'Sin diálogos (Visual)',
+  'episodios_cortos': 'Episodios cortos (< 10 min)',
   'narrativa_clasica': 'Narrativa clásica',
 };
 

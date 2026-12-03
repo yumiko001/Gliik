@@ -199,44 +199,77 @@ class PerfilesPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Filtros automáticos del catálogo:',
+                      'Filtros de accesibilidad (Opcional):',
                       style: TextStyle(
                         color: GliikColors.rosaSuave,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Déjalo sin marcar si prefieres ver todo el catálogo.',
+                      style: TextStyle(
+                        color: GliikColors.grisTexto,
+                        fontSize: 12,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,
                       runSpacing: 6,
-                      children: nombresEtiquetas.entries.map((entry) {
-                        final activa = etiquetas.contains(entry.key);
-                        return FilterChip(
+                      children: [
+                        // Opción para ver todo el catálogo sin restricciones
+                        FilterChip(
                           label: Text(
-                            entry.value,
+                            'Sin filtros (Todo)',
                             style: TextStyle(
                               fontSize: 12,
-                              color: activa
+                              color: etiquetas.isEmpty && !daltonismo
                                   ? GliikColors.negroFondo
                                   : GliikColors.blanco,
                             ),
                           ),
-                          selected: activa,
-                          selectedColor: GliikColors.rosaPrincipal,
+                          selected: etiquetas.isEmpty && !daltonismo,
+                          selectedColor: GliikColors.rosaSuave,
                           backgroundColor: GliikColors.negroFondo,
                           checkmarkColor: GliikColors.negroFondo,
-                          onSelected: (sel) {
+                          onSelected: (_) {
                             setStateDialog(() {
-                              if (sel) {
-                                etiquetas.add(entry.key);
-                              } else {
-                                etiquetas.remove(entry.key);
-                              }
+                              etiquetas.clear();
+                              daltonismo = false;
                             });
                           },
-                        );
-                      }).toList(),
+                        ),
+                        // Resto de etiquetas de accesibilidad
+                        ...nombresEtiquetas.entries.map((entry) {
+                          final activa = etiquetas.contains(entry.key);
+                          return FilterChip(
+                            label: Text(
+                              entry.value,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: activa
+                                    ? GliikColors.negroFondo
+                                    : GliikColors.blanco,
+                              ),
+                            ),
+                            selected: activa,
+                            selectedColor: GliikColors.rosaPrincipal,
+                            backgroundColor: GliikColors.negroFondo,
+                            checkmarkColor: GliikColors.negroFondo,
+                            onSelected: (sel) {
+                              setStateDialog(() {
+                                if (sel) {
+                                  etiquetas.add(entry.key);
+                                } else {
+                                  etiquetas.remove(entry.key);
+                                }
+                              });
+                            },
+                          );
+                        }),
+                      ],
                     ),
                   ],
                 ),
