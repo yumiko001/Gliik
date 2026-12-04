@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../main.dart' show CatalogoPage;
 import '../models/perfil_infantil.dart';
 import '../models/serie.dart';
 import '../services/auth_perfiles_service.dart';
