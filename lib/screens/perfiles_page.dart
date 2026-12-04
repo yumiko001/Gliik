@@ -4,6 +4,7 @@ import '../models/perfil_infantil.dart';
 import '../models/serie.dart';
 import '../services/auth_perfiles_service.dart';
 import '../theme/gliik_colors.dart';
+import '../screens/catalogo_page.dart';
 
 class PerfilesPage extends StatelessWidget {
   const PerfilesPage({super.key});
