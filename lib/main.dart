@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'firebase_options.dart';
-import 'services/series_service.dart';
-import 'services/auth_perfiles_service.dart';
-import 'theme/gliik_colors.dart';
 import 'screens/login_page.dart';
 import 'screens/perfiles_page.dart';
+import 'services/auth_perfiles_service.dart';
+import 'services/series_service.dart';
+import 'theme/gliik_colors.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

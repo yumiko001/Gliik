@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../models/serie.dart';
 import '../screens/serie_details.dart';
 import '../theme/gliik_colors.dart';

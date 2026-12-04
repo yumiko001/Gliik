@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GliikColors {
   static const Color rosaPrincipal = Color(0xFFE279C7);

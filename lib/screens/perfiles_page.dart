@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../models/perfil_infantil.dart';
 import '../models/serie.dart';
+import '../screens/catalogo_page.dart';
 import '../services/auth_perfiles_service.dart';
 import '../theme/gliik_colors.dart';
-import '../screens/catalogo_page.dart';
 
 class PerfilesPage extends StatelessWidget {
   const PerfilesPage({super.key});

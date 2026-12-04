@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../models/serie.dart';
 import '../theme/gliik_colors.dart';
-import '../screens/serie_details.dart';
 
 class DetailsSeriePage extends StatelessWidget {
   final Serie serie;
